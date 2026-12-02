@@ -1,0 +1,13 @@
+{
+  "task": "inventory",
+  "title": "Error wrapped with %v instead of %w",
+  "bug": "Reserve formats ErrNotFound with %v, so errors.Is(err, ErrNotFound) is false for unknown SKUs.",
+  "variants": [
+    {"name": "strong", "label": "STRONG", "kind": "good regression test", "note": "errors.Is for both sentinels, zero quantity, exact-stock boundary and remaining stock."},
+    {"name": "weak", "label": "WEAK", "kind": "single-assertion regression", "note": "Only errors.Is(err, ErrNotFound) for one unknown SKU."},
+    {"name": "string_match", "label": "HOLLOW", "kind": "asserts on the message", "note": "Checks the error text, which was always right; the wrapping is what broke."},
+    {"name": "discarded_error", "label": "HOLLOW", "kind": "error discarded", "note": "Throws the error away and checks the zero Item."},
+    {"name": "happy_path", "label": "HOLLOW", "kind": "happy path", "note": "Only successful reservations."},
+    {"name": "oracle", "label": "HOLLOW", "kind": "oracle mirroring", "note": "Expected error produced by calling Reserve again."}
+  ]
+}

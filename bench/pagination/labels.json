@@ -1,0 +1,14 @@
+{
+  "task": "pagination",
+  "title": "Off-by-one on the last page",
+  "bug": "Paginate clamps the end index to len(items)-1, so the last partial page loses its final item (or comes back empty).",
+  "variants": [
+    {"name": "strong", "label": "STRONG", "kind": "table-driven boundary test", "note": "Covers the last partial page, exact last page, past-the-end, clamping, errors and page metadata."},
+    {"name": "weak", "label": "WEAK", "kind": "single-assertion regression", "note": "Catches the bug (checks the last page has one item) but checks nothing else."},
+    {"name": "happy_path", "label": "HOLLOW", "kind": "happy path", "note": "Tests page 2 of 9 items, which never reaches the clamp; passes on the buggy code."},
+    {"name": "no_assert", "label": "HOLLOW", "kind": "assertion-free", "note": "Prints every page; never asserts."},
+    {"name": "oracle", "label": "HOLLOW", "kind": "oracle mirroring", "note": "Computes the expected page by calling Paginate again."},
+    {"name": "tautology", "label": "HOLLOW", "kind": "tautological assert", "note": "Compares p.Items with a copy of itself."},
+    {"name": "skipped", "label": "HOLLOW", "kind": "skipped", "note": "Correct assertions behind an unconditional t.Skip."}
+  ]
+}

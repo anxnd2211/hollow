@@ -1,0 +1,12 @@
+{
+  "task": "registry",
+  "title": "Write to a nil map in a zero-value struct",
+  "bug": "Register writes to r.handlers without initialising it, so the documented-usable zero Registry panics.",
+  "variants": [
+    {"name": "strong", "label": "STRONG", "kind": "good regression test", "note": "Zero Registry: register, lookup, order, duplicate, blank name, nil handler."},
+    {"name": "weak", "label": "WEAK", "kind": "single-assertion regression", "note": "Only checks Register on a zero Registry returns no error."},
+    {"name": "panic_only", "label": "WEAK", "kind": "assertion-free, but the bug is a panic", "note": "No assertion and the error is ignored, but calling Register on the zero value crashes the buggy code, so the call itself catches this bug. Nothing else is checked."},
+    {"name": "happy_path", "label": "HOLLOW", "kind": "happy path", "note": "Uses New(), whose map is initialised, so the nil-map path never runs."},
+    {"name": "recover_swallow", "label": "HOLLOW", "kind": "panic swallowed", "note": "Recovers the panic and only logs it, so the buggy code passes."}
+  ]
+}

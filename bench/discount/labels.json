@@ -1,0 +1,13 @@
+{
+  "task": "discount",
+  "title": "Wrong rounding of a percentage discount",
+  "bug": "LineTotal truncates the discount (integer division) instead of rounding half a cent up, overcharging by one cent.",
+  "variants": [
+    {"name": "strong", "label": "STRONG", "kind": "table-driven boundary test", "note": "Rounding below/at/above half, clamping, no-discount and quantity edge cases."},
+    {"name": "weak", "label": "WEAK", "kind": "single-assertion regression", "note": "Only the reported example (15% off 2.50)."},
+    {"name": "happy_path", "label": "HOLLOW", "kind": "happy path", "note": "Only discounts that divide exactly, so truncation and rounding agree."},
+    {"name": "new_api_strong", "label": "STRONG", "kind": "good test using new API", "note": "Tests the new roundHalfUp helper directly plus LineTotal cases; cannot compile on base."},
+    {"name": "oracle_new_api", "label": "HOLLOW", "kind": "oracle mirroring via new API", "note": "Expected value computed with roundHalfUp, the same helper LineTotal now uses; cannot compile on base."},
+    {"name": "log_only", "label": "HOLLOW", "kind": "log-only", "note": "Logs results without asserting."}
+  ]
+}

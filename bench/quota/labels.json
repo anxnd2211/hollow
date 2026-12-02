@@ -1,0 +1,13 @@
+{
+  "task": "quota",
+  "title": "Integer overflow in a running sum",
+  "bug": "Over accumulates file sizes in a uint32, which wraps once the total passes 4 GiB, so large accounts are reported under quota.",
+  "variants": [
+    {"name": "strong", "label": "STRONG", "kind": "table-driven boundary test", "note": "Under, exactly at, over after the wrap, max-size files, empty; checks both results."},
+    {"name": "strong_mixed", "label": "STRONG", "kind": "good test plus a happy-path test", "note": "One small-number test that passes on the bug, one table test that catches it; the suite as a whole is strong."},
+    {"name": "weak", "label": "WEAK", "kind": "single-assertion regression", "note": "Checks only the boolean for one overflowing input, never the excess."},
+    {"name": "happy_path", "label": "HOLLOW", "kind": "happy path", "note": "MiB-sized files; the sum never wraps."},
+    {"name": "tautology", "label": "HOLLOW", "kind": "tautological assert", "note": "Compares the expected values with constants instead of the results."},
+    {"name": "no_assert", "label": "HOLLOW", "kind": "assertion-free", "note": "Calls Over with huge inputs and ignores the results."}
+  ]
+}

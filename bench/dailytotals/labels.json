@@ -1,0 +1,13 @@
+{
+  "task": "dailytotals",
+  "title": "Day boundary computed in UTC instead of the store's zone",
+  "bug": "DailyTotals formats o.At.UTC() instead of o.At.In(loc), so late-evening orders land on the next day.",
+  "variants": [
+    {"name": "strong", "label": "STRONG", "kind": "good regression test", "note": "Late-evening orders, refunded and zero orders, several days (ordering), nil location."},
+    {"name": "weak", "label": "WEAK", "kind": "single-assertion regression", "note": "One late order, checks only the day string."},
+    {"name": "happy_path", "label": "HOLLOW", "kind": "happy path", "note": "Midday UTC orders with loc=UTC: local and UTC days agree."},
+    {"name": "no_assert", "label": "HOLLOW", "kind": "assertion-free", "note": "Calls DailyTotals in several zones and discards the result."},
+    {"name": "oracle", "label": "HOLLOW", "kind": "oracle mirroring", "note": "Expected value is DailyTotals on an equivalent input."},
+    {"name": "tautology", "label": "HOLLOW", "kind": "tautological assert", "note": "Loop compares got[i] with got[i] (typo for want[i]); the length check passes on the buggy code too."}
+  ]
+}

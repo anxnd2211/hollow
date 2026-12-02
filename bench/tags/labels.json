@@ -1,0 +1,13 @@
+{
+  "task": "tags",
+  "title": "Slice aliasing clobbers the caller's input",
+  "bug": "Normalize filters into tags[:0], reusing (and overwriting) the caller's backing array.",
+  "variants": [
+    {"name": "strong", "label": "STRONG", "kind": "good regression test", "note": "Checks input is untouched plus output for dedupe, sort, limit and nil input."},
+    {"name": "weak", "label": "WEAK", "kind": "single-assertion regression", "note": "Only checks the input is unchanged; says nothing about the output."},
+    {"name": "happy_path", "label": "HOLLOW", "kind": "happy path", "note": "Checks the output only; the output was always right."},
+    {"name": "oracle", "label": "HOLLOW", "kind": "oracle mirroring", "note": "Expected value is Normalize on a copy of the input."},
+    {"name": "skipped_env", "label": "HOLLOW", "kind": "skipped (env-gated)", "note": "Skips unless an environment variable that CI never sets is present; the skip is conditional, so only the run shows it."},
+    {"name": "log_only", "label": "HOLLOW", "kind": "log-only", "note": "Logs input and output without asserting."}
+  ]
+}

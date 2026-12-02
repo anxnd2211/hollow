@@ -1,0 +1,13 @@
+{
+  "task": "portrange",
+  "title": "Inclusive range treated as exclusive",
+  "bug": "Policy.Allows checks p < r.Hi, rejecting the documented inclusive upper bound of every Allow range.",
+  "variants": [
+    {"name": "strong", "label": "STRONG", "kind": "table-driven boundary test", "note": "Both bounds, single-port range, deny list, 0/65535/65536; skipped only under -short, which Hollow does not use."},
+    {"name": "weak", "label": "WEAK", "kind": "single-assertion regression", "note": "Only checks that 8080 is allowed."},
+    {"name": "happy_path", "label": "HOLLOW", "kind": "happy path", "note": "Interior ports and a denied port; never touches a bound."},
+    {"name": "wrong_target", "label": "HOLLOW", "kind": "tests the wrong function", "note": "Tests ParseRange, which was never broken; never calls Allows."},
+    {"name": "tautology", "label": "HOLLOW", "kind": "tautological assert", "note": "Compares want with the constant true instead of got."},
+    {"name": "skipped", "label": "HOLLOW", "kind": "skipped", "note": "Unconditional t.SkipNow before the assertion."}
+  ]
+}

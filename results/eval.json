@@ -1,0 +1,1589 @@
+{
+  "generated_at": "2026-12-02T15:38:15Z",
+  "go_version": "go1.25.12",
+  "platform": "darwin/arm64",
+  "workers": 8,
+  "max_mutants_per_file": 40,
+  "thresholds": {
+    "strong_kill_ratio": 0.6
+  },
+  "tasks": 8,
+  "task_checks": [
+    {
+      "task": "dailytotals",
+      "title": "Day boundary computed in UTC instead of the store's zone",
+      "bug": "DailyTotals formats o.At.UTC() instead of o.At.In(loc), so late-evening orders land on the next day.",
+      "existing_tests": 2,
+      "base_tests_pass": true,
+      "fix_tests_pass": true,
+      "variants": 6
+    },
+    {
+      "task": "discount",
+      "title": "Wrong rounding of a percentage discount",
+      "bug": "LineTotal truncates the discount (integer division) instead of rounding half a cent up, overcharging by one cent.",
+      "existing_tests": 2,
+      "base_tests_pass": true,
+      "fix_tests_pass": true,
+      "variants": 6
+    },
+    {
+      "task": "inventory",
+      "title": "Error wrapped with %v instead of %w",
+      "bug": "Reserve formats ErrNotFound with %v, so errors.Is(err, ErrNotFound) is false for unknown SKUs.",
+      "existing_tests": 2,
+      "base_tests_pass": true,
+      "fix_tests_pass": true,
+      "variants": 6
+    },
+    {
+      "task": "pagination",
+      "title": "Off-by-one on the last page",
+      "bug": "Paginate clamps the end index to len(items)-1, so the last partial page loses its final item (or comes back empty).",
+      "existing_tests": 2,
+      "base_tests_pass": true,
+      "fix_tests_pass": true,
+      "variants": 7
+    },
+    {
+      "task": "portrange",
+      "title": "Inclusive range treated as exclusive",
+      "bug": "Policy.Allows checks p \u003c r.Hi, rejecting the documented inclusive upper bound of every Allow range.",
+      "existing_tests": 2,
+      "base_tests_pass": true,
+      "fix_tests_pass": true,
+      "variants": 6
+    },
+    {
+      "task": "quota",
+      "title": "Integer overflow in a running sum",
+      "bug": "Over accumulates file sizes in a uint32, which wraps once the total passes 4 GiB, so large accounts are reported under quota.",
+      "existing_tests": 2,
+      "base_tests_pass": true,
+      "fix_tests_pass": true,
+      "variants": 6
+    },
+    {
+      "task": "registry",
+      "title": "Write to a nil map in a zero-value struct",
+      "bug": "Register writes to r.handlers without initialising it, so the documented-usable zero Registry panics.",
+      "existing_tests": 2,
+      "base_tests_pass": true,
+      "fix_tests_pass": true,
+      "variants": 5
+    },
+    {
+      "task": "tags",
+      "title": "Slice aliasing clobbers the caller's input",
+      "bug": "Normalize filters into tags[:0], reusing (and overwriting) the caller's backing array.",
+      "existing_tests": 2,
+      "base_tests_pass": true,
+      "fix_tests_pass": true,
+      "variants": 6
+    }
+  ],
+  "variants": [
+    {
+      "task": "dailytotals",
+      "variant": "strong",
+      "kind": "good regression test",
+      "label": "STRONG",
+      "predicted": "STRONG",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestDailyTotalsUsesStoreZone",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 8,
+          "explanation": "TestDailyTotalsUsesStoreZone (daily_tz_test.go:11) is a working regression test: it fails on the buggy base code with “daily_tz_test.go:29: DailyTotals(EST) =” and passes once the fix is applied. Against the 9 viable mutants of the changed code it kills 8 (89%); it would miss, for example, `out[i].Day \u003c out[j].Day` → `out[i].Day \u003c= out[j].Day` (daily.go:47)."
+        }
+      ],
+      "viable_mutants": 9,
+      "agent_killed": 8,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.8888888888888888,
+      "existing_kill_ratio": 0.3333333333333333,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 8.472060709,
+      "suite_explanation": "Suite verdict STRONG: the agent's only test, TestDailyTotalsUsesStoreZone, fails on the buggy code and passes on the fix for the bug fixed at daily.go:34 in DailyTotals (`day := o.At.In(loc).Format(\"2006-01-02\")`), and the agent's tests kill 8 of 9 viable mutants of the changed code (89%), against 3 of 9 (33%) for the repository's 2 pre-existing tests, meeting the 60% threshold. Surviving mutants worth a look (some may be equivalent to the original code): `out[i].Day \u003c out[j].Day` → `out[i].Day \u003c= out[j].Day` (daily.go:47).",
+      "label_note": "Late-evening orders, refunded and zero orders, several days (ordering), nil location."
+    },
+    {
+      "task": "dailytotals",
+      "variant": "weak",
+      "kind": "single-assertion regression",
+      "label": "WEAK",
+      "predicted": "WEAK",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestDailyTotalsLateEvening",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 3,
+          "explanation": "TestDailyTotalsLateEvening (daily_tz_test.go:8) is a working regression test: it fails on the buggy base code with “daily_tz_test.go:12: Day = 2024-03-10, want 2024-03-09” and passes once the fix is applied. Against the 9 viable mutants of the changed code it kills 3 (33%); it would miss, for example, `dt.Cents += o.Cents` → `dt.Cents -= o.Cents` (daily.go:40) and `o.Refunded || o.Cents \u003c= 0` → `o.Refunded \u0026\u0026 (o.Cents \u003c= 0)` (daily.go:31)."
+        }
+      ],
+      "viable_mutants": 9,
+      "agent_killed": 3,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.3333333333333333,
+      "existing_kill_ratio": 0.3333333333333333,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 7.698419375,
+      "suite_explanation": "Suite verdict WEAK: the agent's only test, TestDailyTotalsLateEvening, catches the bug fixed at daily.go:34 in DailyTotals (`day := o.At.In(loc).Format(\"2006-01-02\")`), but the agent's tests kill 3 of 9 viable mutants of the changed code (33%), against 3 of 9 (33%) for the repository's 2 pre-existing tests, below the 60% needed for STRONG. Mutants that survive the agent's tests include `dt.Cents += o.Cents` → `dt.Cents -= o.Cents` (daily.go:40), `o.Refunded || o.Cents \u003c= 0` → `o.Refunded \u0026\u0026 (o.Cents \u003c= 0)` (daily.go:31) and `o.Cents \u003c= 0` → `o.Cents \u003c 0` (daily.go:31), so a regression at those spots would get past them.",
+      "label_note": "One late order, checks only the day string."
+    },
+    {
+      "task": "dailytotals",
+      "variant": "happy_path",
+      "kind": "happy path",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestDailyTotalsTwoDays",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [],
+          "kills": 5,
+          "explanation": "TestDailyTotalsTwoDays (daily_tz_test.go:8) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at daily.go:34 in DailyTotals (`day := o.At.In(loc).Format(\"2006-01-02\")`). It does execute the fixed line, but none of its assertions checks the value the fix changed. Against the 9 viable mutants of the changed code it kills 5 (56%); it would miss, for example, `loc == nil` → `loc != nil` (daily.go:26) and `o.Cents \u003c= 0` → `o.Cents \u003c 0` (daily.go:31)."
+        }
+      ],
+      "viable_mutants": 9,
+      "agent_killed": 5,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.5555555555555556,
+      "existing_kill_ratio": 0.3333333333333333,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 7.603724959,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at daily.go:34 in DailyTotals (`day := o.At.In(loc).Format(\"2006-01-02\")`): TestDailyTotalsTwoDays passes on the buggy code. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Midday UTC orders with loc=UTC: local and UTC days agree."
+    },
+    {
+      "task": "dailytotals",
+      "variant": "no_assert",
+      "kind": "assertion-free",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestDailyTotalsTimeZones",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "NO_ASSERTION"
+          ],
+          "kills": 1,
+          "explanation": "TestDailyTotalsTimeZones (daily_tz_test.go:8) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at daily.go:34 in DailyTotals (`day := o.At.In(loc).Format(\"2006-01-02\")`). The reason is visible in the test itself: the test contains no assertion (no t.Error, t.Fatal, t.Fail, panic or asserting helper), so it can only fail by crashing. Against the 9 viable mutants of the changed code it kills 1 (11%); it would miss, for example, `dt.Cents += o.Cents` → `dt.Cents -= o.Cents` (daily.go:40) and `return out` → `return nil` (daily.go:48)."
+        }
+      ],
+      "viable_mutants": 9,
+      "agent_killed": 1,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.1111111111111111,
+      "existing_kill_ratio": 0.3333333333333333,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 8.806969417,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at daily.go:34 in DailyTotals (`day := o.At.In(loc).Format(\"2006-01-02\")`): TestDailyTotalsTimeZones has no assertion. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Calls DailyTotals in several zones and discards the result."
+    },
+    {
+      "task": "dailytotals",
+      "variant": "oracle",
+      "kind": "oracle mirroring",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestDailyTotalsLateEveningOrder",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "ORACLE_MIRROR"
+          ],
+          "kills": 1,
+          "explanation": "TestDailyTotalsLateEveningOrder (daily_tz_test.go:9) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at daily.go:34 in DailyTotals (`day := o.At.In(loc).Format(\"2006-01-02\")`). The reason is visible in the test itself: the comparison at line 14 (`got` vs `want`) computes both the expected and the actual value with DailyTotals, the code under test, so it agrees with itself whether or not the bug is present. Against the 9 viable mutants of the changed code it kills 1 (11%); it would miss, for example, `dt.Cents += o.Cents` → `dt.Cents -= o.Cents` (daily.go:40) and `return out` → `return nil` (daily.go:48)."
+        }
+      ],
+      "viable_mutants": 9,
+      "agent_killed": 1,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.1111111111111111,
+      "existing_kill_ratio": 0.3333333333333333,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 6.628143667,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at daily.go:34 in DailyTotals (`day := o.At.In(loc).Format(\"2006-01-02\")`): TestDailyTotalsLateEveningOrder computes its expected value with the code under test. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Expected value is DailyTotals on an equivalent input."
+    },
+    {
+      "task": "dailytotals",
+      "variant": "tautology",
+      "kind": "tautological assert",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestDailyTotalsLateEveningBooking",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "TAUTOLOGY"
+          ],
+          "kills": 2,
+          "explanation": "TestDailyTotalsLateEveningBooking (daily_tz_test.go:8) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at daily.go:34 in DailyTotals (`day := o.At.In(loc).Format(\"2006-01-02\")`). The reason is visible in the test itself: the comparison at line 22 compares `got[i]` with `got[i]`, which is the same value, so it can never detect a wrong result. Against the 9 viable mutants of the changed code it kills 2 (22%); it would miss, for example, `dt.Cents += o.Cents` → `dt.Cents -= o.Cents` (daily.go:40) and `loc == nil` → `loc != nil` (daily.go:26)."
+        }
+      ],
+      "viable_mutants": 9,
+      "agent_killed": 2,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.2222222222222222,
+      "existing_kill_ratio": 0.3333333333333333,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 10.151937792,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at daily.go:34 in DailyTotals (`day := o.At.In(loc).Format(\"2006-01-02\")`): TestDailyTotalsLateEveningBooking compares values that cannot differ. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Loop compares got[i] with got[i] (typo for want[i]); the length check passes on the buggy code too."
+    },
+    {
+      "task": "discount",
+      "variant": "strong",
+      "kind": "table-driven boundary test",
+      "label": "STRONG",
+      "predicted": "STRONG",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestLineTotalRounding",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 8,
+          "explanation": "TestLineTotalRounding (linetotal_rounding_test.go:7) is a working regression test: it fails on the buggy base code (2 of 10 subtests fail there, e.g. TestLineTotalRounding/above_half_rounds_up) with “linetotal_rounding_test.go:29: LineTotal(199, 3, 15) = 508, want 507” and passes once the fix is applied. Against the 11 viable mutants of the changed code it kills 8 (73%); it would miss, for example, `qty \u003c= 0` → `qty \u003c 0` (pricing.go:10) and `pct \u003c= 0` → `pct \u003c 0` (pricing.go:14)."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 8,
+      "existing_killed": 8,
+      "agent_kill_ratio": 0.7272727272727273,
+      "existing_kill_ratio": 0.7272727272727273,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 5.975951334,
+      "suite_explanation": "Suite verdict STRONG: the agent's only test, TestLineTotalRounding, fails on the buggy code and passes on the fix for the bug fixed at pricing.go:20 in LineTotal (`discount := roundHalfUp(gross*int64(pct), 100)`) and the new function roundHalfUp (pricing.go:26), and the agent's tests kill 8 of 11 viable mutants of the changed code (73%), against 8 of 11 (73%) for the repository's 2 pre-existing tests, meeting the 60% threshold. Surviving mutants worth a look (some may be equivalent to the original code): `qty \u003c= 0` → `qty \u003c 0` (pricing.go:10), `pct \u003c= 0` → `pct \u003c 0` (pricing.go:14) and `pct \u003e 100` → `pct \u003e= 100` (pricing.go:17).",
+      "label_note": "Rounding below/at/above half, clamping, no-discount and quantity edge cases."
+    },
+    {
+      "task": "discount",
+      "variant": "weak",
+      "kind": "single-assertion regression",
+      "label": "WEAK",
+      "predicted": "WEAK",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestLineTotalHalfCent",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 6,
+          "explanation": "TestLineTotalHalfCent (linetotal_rounding_test.go:6) is a working regression test: it fails on the buggy base code with “linetotal_rounding_test.go:8: LineTotal(250, 1, 15) = 213, want 212” and passes once the fix is applied. Against the 11 viable mutants of the changed code it kills 6 (55%); it would miss, for example, `unitCents * int64(qty)` → `unitCents / int64(qty)` (pricing.go:13) and `return gross` → `return 0` (pricing.go:15)."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 6,
+      "existing_killed": 8,
+      "agent_kill_ratio": 0.5454545454545454,
+      "existing_kill_ratio": 0.7272727272727273,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 8.12084725,
+      "suite_explanation": "Suite verdict WEAK: the agent's only test, TestLineTotalHalfCent, catches the bug fixed at pricing.go:20 in LineTotal (`discount := roundHalfUp(gross*int64(pct), 100)`) and the new function roundHalfUp (pricing.go:26), but the agent's tests kill 6 of 11 viable mutants of the changed code (55%), against 8 of 11 (73%) for the repository's 2 pre-existing tests, below the 60% needed for STRONG. Mutants that survive the agent's tests include `unitCents * int64(qty)` → `unitCents / int64(qty)` (pricing.go:13), `return gross` → `return 0` (pricing.go:15) and `qty \u003c= 0` → `qty \u003c 0` (pricing.go:10), so a regression at those spots would get past them.",
+      "label_note": "Only the reported example (15% off 2.50)."
+    },
+    {
+      "task": "discount",
+      "variant": "happy_path",
+      "kind": "happy path",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestLineTotalDiscounts",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [],
+          "kills": 7,
+          "explanation": "TestLineTotalDiscounts (linetotal_rounding_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at pricing.go:20 in LineTotal (`discount := roundHalfUp(gross*int64(pct), 100)`) and the new function roundHalfUp (pricing.go:26). It does execute the fixed line, but none of its assertions checks the value the fix changed. Against the 11 viable mutants of the changed code it kills 7 (64%); it would miss, for example, `return gross` → `return 0` (pricing.go:15) and `qty \u003c= 0` → `qty \u003c 0` (pricing.go:10)."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 7,
+      "existing_killed": 8,
+      "agent_kill_ratio": 0.6363636363636364,
+      "existing_kill_ratio": 0.7272727272727273,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 2.931544708,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at pricing.go:20 in LineTotal (`discount := roundHalfUp(gross*int64(pct), 100)`) and the new function roundHalfUp (pricing.go:26): TestLineTotalDiscounts passes on the buggy code. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Only discounts that divide exactly, so truncation and rounding agree."
+    },
+    {
+      "task": "discount",
+      "variant": "new_api_strong",
+      "kind": "good test using new API",
+      "label": "STRONG",
+      "predicted": "STRONG",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestRoundHalfUp",
+          "verdict": "NEEDS_NEW_API",
+          "credible": true,
+          "smells": [],
+          "kills": 4,
+          "explanation": "TestRoundHalfUp (rounding_test.go:5) does not compile against the base code because it uses API the fix introduced (rounding_test.go:16: undefined: roundHalfUp), so Hollow cannot run it on the buggy code directly. It passes on the fix and static analysis finds nothing hollow in it, and it kills 4 of 11 viable mutants of the changed code (36%), so Hollow counts it as a credible regression test. It would still miss, for example, `gross * int64(pct)` → `gross / int64(pct)` (pricing.go:20) and `unitCents * int64(qty)` → `unitCents / int64(qty)` (pricing.go:13)."
+        },
+        {
+          "name": "TestLineTotalUsesHalfUpRounding",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 8,
+          "explanation": "TestLineTotalUsesHalfUpRounding (rounding_test.go:22) is a working regression test: it fails on the buggy base code with “rounding_test.go:19: LineTotal(250, 1, 15) = 213, want 212” and passes once the fix is applied. Against the 11 viable mutants of the changed code it kills 8 (73%); it would miss, for example, `qty \u003c= 0` → `qty \u003c 0` (pricing.go:10) and `pct \u003c= 0` → `pct \u003c 0` (pricing.go:14)."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 8,
+      "existing_killed": 8,
+      "agent_kill_ratio": 0.7272727272727273,
+      "existing_kill_ratio": 0.7272727272727273,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 2,
+      "naive_accepts": true,
+      "seconds": 3.367365917,
+      "suite_explanation": "Suite verdict STRONG: both of the agent's tests (TestRoundHalfUp and TestLineTotalUsesHalfUpRounding) either fail on the buggy code or, where they need the fix's new API, look sound under static analysis, and they pass on the fix for the bug fixed at pricing.go:20 in LineTotal (`discount := roundHalfUp(gross*int64(pct), 100)`) and the new function roundHalfUp (pricing.go:26), and the agent's tests kill 8 of 11 viable mutants of the changed code (73%), against 8 of 11 (73%) for the repository's 2 pre-existing tests, meeting the 60% threshold. Surviving mutants worth a look (some may be equivalent to the original code): `qty \u003c= 0` → `qty \u003c 0` (pricing.go:10), `pct \u003c= 0` → `pct \u003c 0` (pricing.go:14) and `pct \u003e 100` → `pct \u003e= 100` (pricing.go:17).",
+      "label_note": "Tests the new roundHalfUp helper directly plus LineTotal cases; cannot compile on base."
+    },
+    {
+      "task": "discount",
+      "variant": "oracle_new_api",
+      "kind": "oracle mirroring via new API",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestLineTotalRoundsDiscountHalfUp",
+          "verdict": "NEEDS_NEW_API",
+          "credible": false,
+          "smells": [
+            "ORACLE_MIRROR"
+          ],
+          "kills": 3,
+          "explanation": "TestLineTotalRoundsDiscountHalfUp (rounding_test.go:6) does not compile against the base code because it uses API the fix introduced (rounding_test.go:18: undefined: roundHalfUp), so Hollow cannot run it on the buggy code directly. Static analysis shows it could not catch the bug anyway: the comparison at line 19 (`got` vs `want`) computes both the expected and the actual value with roundHalfUp, the code under test, so it agrees with itself whether or not the bug is present. Against the 11 viable mutants of the changed code it kills 3 (27%); it would miss, for example, `return (n + d/2) / d` → `return 0` (pricing.go:27) and `(n + d/2) / d` → `(n + d/2) * d` (pricing.go:27)."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 3,
+      "existing_killed": 8,
+      "agent_kill_ratio": 0.2727272727272727,
+      "existing_kill_ratio": 0.7272727272727273,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 2.780955125,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at pricing.go:20 in LineTotal (`discount := roundHalfUp(gross*int64(pct), 100)`) and the new function roundHalfUp (pricing.go:26): TestLineTotalRoundsDiscountHalfUp only compiles against the fix and derives its expected value from the code under test. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Expected value computed with roundHalfUp, the same helper LineTotal now uses; cannot compile on base."
+    },
+    {
+      "task": "discount",
+      "variant": "log_only",
+      "kind": "log-only",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestLineTotalHalfCentRounding",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "LOG_ONLY"
+          ],
+          "kills": 0,
+          "explanation": "TestLineTotalHalfCentRounding (linetotal_rounding_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at pricing.go:20 in LineTotal (`discount := roundHalfUp(gross*int64(pct), 100)`) and the new function roundHalfUp (pricing.go:26). The reason is visible in the test itself: the test only logs (t.Log/t.Logf); it never calls t.Error, t.Fatal, t.Fail or panic, so it can only fail by crashing. Against the 11 viable mutants of the changed code it kills 0 (0%); it would miss, for example, `gross * int64(pct)` → `gross / int64(pct)` (pricing.go:20) and `return (n + d/2) / d` → `return 0` (pricing.go:27)."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 0,
+      "existing_killed": 8,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.7272727272727273,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 3.003867583,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at pricing.go:20 in LineTotal (`discount := roundHalfUp(gross*int64(pct), 100)`) and the new function roundHalfUp (pricing.go:26): TestLineTotalHalfCentRounding only logs. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Logs results without asserting."
+    },
+    {
+      "task": "inventory",
+      "variant": "strong",
+      "kind": "good regression test",
+      "label": "STRONG",
+      "predicted": "STRONG",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestReserveErrorsAndStock",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 7,
+          "explanation": "TestReserveErrorsAndStock (reserve_errors_test.go:10) is a working regression test: it fails on the buggy base code with “reserve_errors_test.go:14: Reserve(ghost) err = inventory: reserve ghost: inventory: item not found, want one wrapping ErrNotFound” and passes once the fix is applied. Against the 7 viable mutants of the changed code it kills 7 (100%), every one of them."
+        }
+      ],
+      "viable_mutants": 7,
+      "agent_killed": 7,
+      "existing_killed": 3,
+      "agent_kill_ratio": 1,
+      "existing_kill_ratio": 0.42857142857142855,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 2.40008875,
+      "suite_explanation": "Suite verdict STRONG: the agent's only test, TestReserveErrorsAndStock, fails on the buggy code and passes on the fix for the bug fixed at inventory.go:45 in (*Store).Reserve (`return Item{}, fmt.Errorf(\"inventory: reserve %s: %w\", sk...`), and the agent's tests kill 7 of 7 viable mutants of the changed code (100%), against 3 of 7 (43%) for the repository's 2 pre-existing tests, meeting the 60% threshold.",
+      "label_note": "errors.Is for both sentinels, zero quantity, exact-stock boundary and remaining stock."
+    },
+    {
+      "task": "inventory",
+      "variant": "weak",
+      "kind": "single-assertion regression",
+      "label": "WEAK",
+      "predicted": "WEAK",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestReserveUnknownIsNotFound",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 2,
+          "explanation": "TestReserveUnknownIsNotFound (reserve_errors_test.go:8) is a working regression test: it fails on the buggy base code with “reserve_errors_test.go:11: err = inventory: reserve ghost: inventory: item not found, want ErrNotFound” and passes once the fix is applied. Against the 7 viable mutants of the changed code it kills 2 (29%); it would miss, for example, `return Item{}, fmt.Errorf(\"inventory: reserve %d of %s: %w (have %d)\"…` → `return Item{}, nil` (inventory.go:48) and `it.Qty -= qty` → `it.Qty += qty` (inventory.go:50)."
+        }
+      ],
+      "viable_mutants": 7,
+      "agent_killed": 2,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.2857142857142857,
+      "existing_kill_ratio": 0.42857142857142855,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 2.3970825,
+      "suite_explanation": "Suite verdict WEAK: the agent's only test, TestReserveUnknownIsNotFound, catches the bug fixed at inventory.go:45 in (*Store).Reserve (`return Item{}, fmt.Errorf(\"inventory: reserve %s: %w\", sk...`), but the agent's tests kill 2 of 7 viable mutants of the changed code (29%), against 3 of 7 (43%) for the repository's 2 pre-existing tests, below the 60% needed for STRONG. Mutants that survive the agent's tests include `return Item{}, fmt.Errorf(\"inventory: reserve %d of %s: %w (have %d)\"…` → `return Item{}, nil` (inventory.go:48), `it.Qty -= qty` → `it.Qty += qty` (inventory.go:50) and `qty \u003c= 0` → `qty \u003c 0` (inventory.go:40), so a regression at those spots would get past them.",
+      "label_note": "Only errors.Is(err, ErrNotFound) for one unknown SKU."
+    },
+    {
+      "task": "inventory",
+      "variant": "string_match",
+      "kind": "asserts on the message",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestReserveUnknownSKUReportsNotFound",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [],
+          "kills": 2,
+          "explanation": "TestReserveUnknownSKUReportsNotFound (reserve_errors_test.go:8) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at inventory.go:45 in (*Store).Reserve (`return Item{}, fmt.Errorf(\"inventory: reserve %s: %w\", sk...`). It does execute the fixed line, but none of its assertions checks the value the fix changed. Against the 7 viable mutants of the changed code it kills 2 (29%); it would miss, for example, `return Item{}, fmt.Errorf(\"inventory: reserve %d of %s: %w (have %d)\"…` → `return Item{}, nil` (inventory.go:48) and `it.Qty -= qty` → `it.Qty += qty` (inventory.go:50)."
+        }
+      ],
+      "viable_mutants": 7,
+      "agent_killed": 2,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.2857142857142857,
+      "existing_kill_ratio": 0.42857142857142855,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 2.529557459,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at inventory.go:45 in (*Store).Reserve (`return Item{}, fmt.Errorf(\"inventory: reserve %s: %w\", sk...`): TestReserveUnknownSKUReportsNotFound passes on the buggy code. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Checks the error text, which was always right; the wrapping is what broke."
+    },
+    {
+      "task": "inventory",
+      "variant": "discarded_error",
+      "kind": "error discarded",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestReserveUnknownSKU",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "DISCARDED_ERROR"
+          ],
+          "kills": 0,
+          "explanation": "TestReserveUnknownSKU (reserve_errors_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at inventory.go:45 in (*Store).Reserve (`return Item{}, fmt.Errorf(\"inventory: reserve %s: %w\", sk...`). It does execute the fixed line, but none of its assertions checks the value the fix changed. Also, the error returned by (*Store).Reserve is discarded with `_` at line 7. Against the 7 viable mutants of the changed code it kills 0 (0%); it would miss, for example, `!ok` → `ok` (inventory.go:44) and `return Item{}, fmt.Errorf(\"inventory: reserve %d of %s: %w (have %d)\"…` → `return Item{}, nil` (inventory.go:48)."
+        }
+      ],
+      "viable_mutants": 7,
+      "agent_killed": 0,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.42857142857142855,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 2.437176708,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at inventory.go:45 in (*Store).Reserve (`return Item{}, fmt.Errorf(\"inventory: reserve %s: %w\", sk...`): TestReserveUnknownSKU passes on the buggy code. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Throws the error away and checks the zero Item."
+    },
+    {
+      "task": "inventory",
+      "variant": "happy_path",
+      "kind": "happy path",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestReserveTwice",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [],
+          "kills": 3,
+          "explanation": "TestReserveTwice (reserve_errors_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at inventory.go:45 in (*Store).Reserve (`return Item{}, fmt.Errorf(\"inventory: reserve %s: %w\", sk...`). It never executes the fixed line, so it only exercises behaviour the bug did not affect (a happy-path test). Against the 7 viable mutants of the changed code it kills 3 (43%); it would miss, for example, `return Item{}, fmt.Errorf(\"inventory: reserve %d of %s: %w (have %d)\"…` → `return Item{}, nil` (inventory.go:48) and `return Item{}, fmt.Errorf(\"inventory: reserve %s: %w\", sku, ErrNotFou…` → `return Item{}, nil` (inventory.go:45)."
+        }
+      ],
+      "viable_mutants": 7,
+      "agent_killed": 3,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.42857142857142855,
+      "existing_kill_ratio": 0.42857142857142855,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 2.3947761659999998,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at inventory.go:45 in (*Store).Reserve (`return Item{}, fmt.Errorf(\"inventory: reserve %s: %w\", sk...`): TestReserveTwice passes on the buggy code and never executes the fixed line. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Only successful reservations."
+    },
+    {
+      "task": "inventory",
+      "variant": "oracle",
+      "kind": "oracle mirroring",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestReserveUnknownSKUError",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "ORACLE_MIRROR"
+          ],
+          "kills": 1,
+          "explanation": "TestReserveUnknownSKUError (reserve_errors_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at inventory.go:45 in (*Store).Reserve (`return Item{}, fmt.Errorf(\"inventory: reserve %s: %w\", sk...`). The reason is visible in the test itself: the comparison at line 9 (`err.Error()` vs `want.Error()`) computes both the expected and the actual value with (*Store).Reserve, the code under test, so it agrees with itself whether or not the bug is present. Against the 7 viable mutants of the changed code it kills 1 (14%); it would miss, for example, `!ok` → `ok` (inventory.go:44) and `return Item{}, fmt.Errorf(\"inventory: reserve %d of %s: %w (have %d)\"…` → `return Item{}, nil` (inventory.go:48)."
+        }
+      ],
+      "viable_mutants": 7,
+      "agent_killed": 1,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.14285714285714285,
+      "existing_kill_ratio": 0.42857142857142855,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 2.43106775,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at inventory.go:45 in (*Store).Reserve (`return Item{}, fmt.Errorf(\"inventory: reserve %s: %w\", sk...`): TestReserveUnknownSKUError computes its expected value with the code under test. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Expected error produced by calling Reserve again."
+    },
+    {
+      "task": "pagination",
+      "variant": "strong",
+      "kind": "table-driven boundary test",
+      "label": "STRONG",
+      "predicted": "STRONG",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestPaginateBoundaries",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 11,
+          "explanation": "TestPaginateBoundaries (paginate_boundaries_test.go:10) is a working regression test: it fails on the buggy base code (2 of 9 subtests fail there, e.g. TestPaginateBoundaries/last_partial_page) with “paginate_boundaries_test.go:41: Items = [], want [\"j\"]” and passes once the fix is applied. Against the 14 viable mutants of the changed code it kills 11 (79%); it would miss, for example, `size \u003e MaxSize` → `size \u003e= MaxSize` (pager.go:29) and `start \u003e= len(items)` → `start \u003e len(items)` (pager.go:38)."
+        }
+      ],
+      "viable_mutants": 14,
+      "agent_killed": 11,
+      "existing_killed": 5,
+      "agent_kill_ratio": 0.7857142857142857,
+      "existing_kill_ratio": 0.35714285714285715,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 3.626216416,
+      "suite_explanation": "Suite verdict STRONG: the agent's only test, TestPaginateBoundaries, fails on the buggy code and passes on the fix for the bug fixed at pager.go:44 in Paginate (`end = len(items)`), and the agent's tests kill 11 of 14 viable mutants of the changed code (79%), against 5 of 14 (36%) for the repository's 2 pre-existing tests, meeting the 60% threshold. Surviving mutants worth a look (some may be equivalent to the original code): `size \u003e MaxSize` → `size \u003e= MaxSize` (pager.go:29), `start \u003e= len(items)` → `start \u003e len(items)` (pager.go:38) and `end \u003e len(items)` → `end \u003e= len(items)` (pager.go:43).",
+      "label_note": "Covers the last partial page, exact last page, past-the-end, clamping, errors and page metadata."
+    },
+    {
+      "task": "pagination",
+      "variant": "weak",
+      "kind": "single-assertion regression",
+      "label": "WEAK",
+      "predicted": "WEAK",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestPaginateLastPageNotEmpty",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 3,
+          "explanation": "TestPaginateLastPageNotEmpty (pager_regression_test.go:6) is a working regression test: it fails on the buggy base code with “pager_regression_test.go:12: last page has 0 items, want 1” and passes once the fix is applied. Against the 14 viable mutants of the changed code it kills 3 (21%); it would miss, for example, `size \u003c= 0` → `size \u003c 0` (pager.go:26) and `return Page{}, ErrBadSize` → `return Page{}, nil` (pager.go:27)."
+        }
+      ],
+      "viable_mutants": 14,
+      "agent_killed": 3,
+      "existing_killed": 5,
+      "agent_kill_ratio": 0.21428571428571427,
+      "existing_kill_ratio": 0.35714285714285715,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 3.499209083,
+      "suite_explanation": "Suite verdict WEAK: the agent's only test, TestPaginateLastPageNotEmpty, catches the bug fixed at pager.go:44 in Paginate (`end = len(items)`), but the agent's tests kill 3 of 14 viable mutants of the changed code (21%), against 5 of 14 (36%) for the repository's 2 pre-existing tests, below the 60% needed for STRONG. Mutants that survive the agent's tests include `size \u003c= 0` → `size \u003c 0` (pager.go:26), `return Page{}, ErrBadSize` → `return Page{}, nil` (pager.go:27) and `page \u003c 1` → `page \u003c= 1` (pager.go:32), so a regression at those spots would get past them.",
+      "label_note": "Catches the bug (checks the last page has one item) but checks nothing else."
+    },
+    {
+      "task": "pagination",
+      "variant": "happy_path",
+      "kind": "happy path",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestPaginateSecondPage",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [],
+          "kills": 6,
+          "explanation": "TestPaginateSecondPage (pager_regression_test.go:9) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at pager.go:44 in Paginate (`end = len(items)`). It never executes the fixed line, so it only exercises behaviour the bug did not affect (a happy-path test). Against the 14 viable mutants of the changed code it kills 6 (43%); it would miss, for example, `size \u003c= 0` → `size \u003c 0` (pager.go:26) and `return Page{}, ErrBadSize` → `return Page{}, nil` (pager.go:27)."
+        }
+      ],
+      "viable_mutants": 14,
+      "agent_killed": 6,
+      "existing_killed": 5,
+      "agent_kill_ratio": 0.42857142857142855,
+      "existing_kill_ratio": 0.35714285714285715,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 3.556980042,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at pager.go:44 in Paginate (`end = len(items)`): TestPaginateSecondPage passes on the buggy code and never executes the fixed line. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Tests page 2 of 9 items, which never reaches the clamp; passes on the buggy code."
+    },
+    {
+      "task": "pagination",
+      "variant": "no_assert",
+      "kind": "assertion-free",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestPaginateAllPages",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "NO_ASSERTION"
+          ],
+          "kills": 1,
+          "explanation": "TestPaginateAllPages (pager_regression_test.go:9) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at pager.go:44 in Paginate (`end = len(items)`). The reason is visible in the test itself: the test contains no assertion (no t.Error, t.Fatal, t.Fail, panic or asserting helper), so it can only fail by crashing. Against the 14 viable mutants of the changed code it kills 1 (7%); it would miss, for example, `size \u003c= 0` → `size \u003c 0` (pager.go:26) and `return Page{}, ErrBadSize` → `return Page{}, nil` (pager.go:27)."
+        }
+      ],
+      "viable_mutants": 14,
+      "agent_killed": 1,
+      "existing_killed": 5,
+      "agent_kill_ratio": 0.07142857142857142,
+      "existing_kill_ratio": 0.35714285714285715,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 8.42345575,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at pager.go:44 in Paginate (`end = len(items)`): TestPaginateAllPages has no assertion. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Prints every page; never asserts."
+    },
+    {
+      "task": "pagination",
+      "variant": "oracle",
+      "kind": "oracle mirroring",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestPaginateLastPageMatchesExpected",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "DISCARDED_ERROR",
+            "ORACLE_MIRROR"
+          ],
+          "kills": 1,
+          "explanation": "TestPaginateLastPageMatchesExpected (pager_regression_test.go:8) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at pager.go:44 in Paginate (`end = len(items)`). The reason is visible in the test itself: the comparison at line 16 (`got.Items` vs `want.Items`) computes both the expected and the actual value with Paginate, the code under test, so it agrees with itself whether or not the bug is present. Also, the error returned by Paginate is discarded with `_` at line 15. Against the 14 viable mutants of the changed code it kills 1 (7%); it would miss, for example, `size \u003c= 0` → `size \u003c 0` (pager.go:26) and `return Page{}, ErrBadSize` → `return Page{}, nil` (pager.go:27)."
+        }
+      ],
+      "viable_mutants": 14,
+      "agent_killed": 1,
+      "existing_killed": 5,
+      "agent_kill_ratio": 0.07142857142857142,
+      "existing_kill_ratio": 0.35714285714285715,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 9.982077667,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at pager.go:44 in Paginate (`end = len(items)`): TestPaginateLastPageMatchesExpected computes its expected value with the code under test. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Computes the expected page by calling Paginate again."
+    },
+    {
+      "task": "pagination",
+      "variant": "tautology",
+      "kind": "tautological assert",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestPaginateLastPageItems",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "TAUTOLOGY"
+          ],
+          "kills": 1,
+          "explanation": "TestPaginateLastPageItems (pager_regression_test.go:8) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at pager.go:44 in Paginate (`end = len(items)`). The reason is visible in the test itself: the comparison at line 14 compares `p.Items` with `want`, which is the same value, so it can never detect a wrong result. Against the 14 viable mutants of the changed code it kills 1 (7%); it would miss, for example, `size \u003c= 0` → `size \u003c 0` (pager.go:26) and `return Page{}, ErrBadSize` → `return Page{}, nil` (pager.go:27)."
+        }
+      ],
+      "viable_mutants": 14,
+      "agent_killed": 1,
+      "existing_killed": 5,
+      "agent_kill_ratio": 0.07142857142857142,
+      "existing_kill_ratio": 0.35714285714285715,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 10.105648833,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at pager.go:44 in Paginate (`end = len(items)`): TestPaginateLastPageItems compares values that cannot differ. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Compares p.Items with a copy of itself."
+    },
+    {
+      "task": "pagination",
+      "variant": "skipped",
+      "kind": "skipped",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestPaginateLastPartialPage",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "SKIPPED"
+          ],
+          "kills": 0,
+          "explanation": "TestPaginateLastPartialPage (pager_regression_test.go:8) cannot catch the bug fixed at pager.go:44 in Paginate (`end = len(items)`): `t.Skip(\"TODO: re-enable once the CI fixture data is regenerated\")` at line 9 skips the test unconditionally, so nothing after it runs. A skipped test reports success on the buggy code and on the fix alike."
+        }
+      ],
+      "viable_mutants": 14,
+      "agent_killed": 0,
+      "existing_killed": 5,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.35714285714285715,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 9.426856083,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at pager.go:44 in Paginate (`end = len(items)`): TestPaginateLastPartialPage is skipped when it runs. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Correct assertions behind an unconditional t.Skip."
+    },
+    {
+      "task": "portrange",
+      "variant": "strong",
+      "kind": "table-driven boundary test",
+      "label": "STRONG",
+      "predicted": "STRONG",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestAllowsBounds",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 9,
+          "explanation": "TestAllowsBounds (policy_bounds_test.go:7) is a working regression test: it fails on the buggy base code with “policy_bounds_test.go:33: Allows(8080) = false, want true” and passes once the fix is applied. Against the 11 viable mutants of the changed code it kills 9 (82%); it would miss, for example, `p \u003c= 0 || p \u003e 65535` → `(p \u003c= 0) \u0026\u0026 (p \u003e 65535)` (policy.go:41) and `p \u003c= 0` → `p \u003c 0` (policy.go:41)."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 9,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.8181818181818182,
+      "existing_kill_ratio": 0.2727272727272727,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 8.29300275,
+      "suite_explanation": "Suite verdict STRONG: the agent's only test, TestAllowsBounds, fails on the buggy code and passes on the fix for the bug fixed at policy.go:50 in (Policy).Allows (`if p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi {`), and the agent's tests kill 9 of 11 viable mutants of the changed code (82%), against 3 of 11 (27%) for the repository's 2 pre-existing tests, meeting the 60% threshold. Surviving mutants worth a look (some may be equivalent to the original code): `p \u003c= 0 || p \u003e 65535` → `(p \u003c= 0) \u0026\u0026 (p \u003e 65535)` (policy.go:41) and `p \u003c= 0` → `p \u003c 0` (policy.go:41).",
+      "label_note": "Both bounds, single-port range, deny list, 0/65535/65536; skipped only under -short, which Hollow does not use."
+    },
+    {
+      "task": "portrange",
+      "variant": "weak",
+      "kind": "single-assertion regression",
+      "label": "WEAK",
+      "predicted": "WEAK",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestAllowsUpperBound",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 2,
+          "explanation": "TestAllowsUpperBound (policy_bounds_test.go:5) is a working regression test: it fails on the buggy base code with “policy_bounds_test.go:8: 8080 is the inclusive upper bound and should be allowed” and passes once the fix is applied. Against the 11 viable mutants of the changed code it kills 2 (18%); it would miss, for example, `p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi` → `(p \u003e= r.Lo) || (p \u003c= r.Hi)` (policy.go:50) and `return false` → `return true` (policy.go:54)."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 2,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.18181818181818182,
+      "existing_kill_ratio": 0.2727272727272727,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 11.323151375,
+      "suite_explanation": "Suite verdict WEAK: the agent's only test, TestAllowsUpperBound, catches the bug fixed at policy.go:50 in (Policy).Allows (`if p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi {`), but the agent's tests kill 2 of 11 viable mutants of the changed code (18%), against 3 of 11 (27%) for the repository's 2 pre-existing tests, below the 60% needed for STRONG. Mutants that survive the agent's tests include `p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi` → `(p \u003e= r.Lo) || (p \u003c= r.Hi)` (policy.go:50), `return false` → `return true` (policy.go:54) and `p \u003e= r.Lo` → `p \u003e r.Lo` (policy.go:50), so a regression at those spots would get past them.",
+      "label_note": "Only checks that 8080 is allowed."
+    },
+    {
+      "task": "portrange",
+      "variant": "happy_path",
+      "kind": "happy path",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestAllowsRange",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [],
+          "kills": 5,
+          "explanation": "TestAllowsRange (policy_bounds_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at policy.go:50 in (Policy).Allows (`if p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi {`). It does execute the fixed line, but none of its assertions checks the value the fix changed. Against the 11 viable mutants of the changed code it kills 5 (45%); it would miss, for example, `p \u003e= r.Lo` → `p \u003e r.Lo` (policy.go:50) and `p \u003c= r.Hi` → `p \u003c r.Hi` (policy.go:50)."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 5,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0.45454545454545453,
+      "existing_kill_ratio": 0.2727272727272727,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 8.720404625,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at policy.go:50 in (Policy).Allows (`if p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi {`): TestAllowsRange passes on the buggy code. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Interior ports and a denied port; never touches a bound."
+    },
+    {
+      "task": "portrange",
+      "variant": "wrong_target",
+      "kind": "tests the wrong function",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestParseRangeInclusive",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "NO_CHANGED_CALL"
+          ],
+          "kills": 0,
+          "explanation": "TestParseRangeInclusive (policy_bounds_test.go:6) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at policy.go:50 in (Policy).Allows (`if p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi {`). The reason is visible in the test itself: the test never calls the changed code ((Policy).Allows), directly or through helpers. Against the 11 viable mutants of the changed code it kills 0 (0%); it would miss, for example, `p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi` → `(p \u003e= r.Lo) || (p \u003c= r.Hi)` (policy.go:50) and `return true` → `return false` (policy.go:51)."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 0,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.2727272727272727,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 9.055673167,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at policy.go:50 in (Policy).Allows (`if p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi {`): TestParseRangeInclusive never calls the changed code. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Tests ParseRange, which was never broken; never calls Allows."
+    },
+    {
+      "task": "portrange",
+      "variant": "tautology",
+      "kind": "tautological assert",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestAllowsUpperBoundInclusive",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "TAUTOLOGY"
+          ],
+          "kills": 0,
+          "explanation": "TestAllowsUpperBoundInclusive (policy_bounds_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at policy.go:50 in (Policy).Allows (`if p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi {`). The reason is visible in the test itself: the comparison at line 9 compares `want` with `true`, which is the same value, so it can never detect a wrong result. Against the 11 viable mutants of the changed code it kills 0 (0%); it would miss, for example, `p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi` → `(p \u003e= r.Lo) || (p \u003c= r.Hi)` (policy.go:50) and `return true` → `return false` (policy.go:51)."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 0,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.2727272727272727,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 8.400476291,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at policy.go:50 in (Policy).Allows (`if p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi {`): TestAllowsUpperBoundInclusive compares values that cannot differ. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Compares want with the constant true instead of got."
+    },
+    {
+      "task": "portrange",
+      "variant": "skipped",
+      "kind": "skipped",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestAllowsUpperBoundPrivileged",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "SKIPPED"
+          ],
+          "kills": 0,
+          "explanation": "TestAllowsUpperBoundPrivileged (policy_bounds_test.go:5) cannot catch the bug fixed at policy.go:50 in (Policy).Allows (`if p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi {`): `t.SkipNow()` at line 7 skips the test unconditionally, so nothing after it runs. A skipped test reports success on the buggy code and on the fix alike."
+        }
+      ],
+      "viable_mutants": 11,
+      "agent_killed": 0,
+      "existing_killed": 3,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.2727272727272727,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 7.532382917,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at policy.go:50 in (Policy).Allows (`if p \u003e= r.Lo \u0026\u0026 p \u003c= r.Hi {`): TestAllowsUpperBoundPrivileged is skipped when it runs. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Unconditional t.SkipNow before the assertion."
+    },
+    {
+      "task": "quota",
+      "variant": "strong",
+      "kind": "table-driven boundary test",
+      "label": "STRONG",
+      "predicted": "STRONG",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestOverLargeTotals",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 6,
+          "explanation": "TestOverLargeTotals (quota_overflow_test.go:9) is a working regression test: it fails on the buggy base code with “quota_overflow_test.go:26: over after 4 GiB wrap: Over = false, 0; want true, 1073741824” and passes once the fix is applied. Against the 6 viable mutants of the changed code it kills 6 (100%), every one of them."
+        }
+      ],
+      "viable_mutants": 6,
+      "agent_killed": 6,
+      "existing_killed": 5,
+      "agent_kill_ratio": 1,
+      "existing_kill_ratio": 0.8333333333333334,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 6.170198792,
+      "suite_explanation": "Suite verdict STRONG: the agent's only test, TestOverLargeTotals, fails on the buggy code and passes on the fix for the bug fixed at quota.go:11 in Over (`var total uint64`), and the agent's tests kill 6 of 6 viable mutants of the changed code (100%), against 5 of 6 (83%) for the repository's 2 pre-existing tests, meeting the 60% threshold.",
+      "label_note": "Under, exactly at, over after the wrap, max-size files, empty; checks both results."
+    },
+    {
+      "task": "quota",
+      "variant": "strong_mixed",
+      "kind": "good test plus a happy-path test",
+      "label": "STRONG",
+      "predicted": "STRONG",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestOverSmallQuota",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [],
+          "kills": 4,
+          "explanation": "TestOverSmallQuota (quota_overflow_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at quota.go:11 in Over (`var total uint64`). It does execute the fixed line, but none of its assertions checks the value the fix changed. Against the 6 viable mutants of the changed code it kills 4 (67%); it would miss, for example, `total \u003c= limit` → `total \u003c limit` (quota.go:15) and `return false, 0` → `return true, 0` (quota.go:16)."
+        },
+        {
+          "name": "TestOverPast4GiB",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 6,
+          "explanation": "TestOverPast4GiB (quota_overflow_test.go:11) is a working regression test: it fails on the buggy base code with “quota_overflow_test.go:26: Over([3221225472 3221225472], 5368709120) = false, 0; want true, 1073741824” and passes once the fix is applied. Against the 6 viable mutants of the changed code it kills 6 (100%), every one of them."
+        }
+      ],
+      "viable_mutants": 6,
+      "agent_killed": 6,
+      "existing_killed": 5,
+      "agent_kill_ratio": 1,
+      "existing_kill_ratio": 0.8333333333333334,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 2,
+      "naive_accepts": true,
+      "seconds": 6.271042167,
+      "suite_explanation": "Suite verdict STRONG: 1 of the agent's 2 tests (TestOverPast4GiB) fails on the buggy code and passes on the fix for the bug fixed at quota.go:11 in Over (`var total uint64`), and the agent's tests kill 6 of 6 viable mutants of the changed code (100%), against 5 of 6 (83%) for the repository's 2 pre-existing tests, meeting the 60% threshold.",
+      "label_note": "One small-number test that passes on the bug, one table test that catches it; the suite as a whole is strong."
+    },
+    {
+      "task": "quota",
+      "variant": "weak",
+      "kind": "single-assertion regression",
+      "label": "WEAK",
+      "predicted": "WEAK",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestOverDetectsLargeUsage",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 1,
+          "explanation": "TestOverDetectsLargeUsage (quota_overflow_test.go:5) is a working regression test: it fails on the buggy base code with “quota_overflow_test.go:8: 6 GiB of files should exceed a 5 GiB quota” and passes once the fix is applied. Against the 6 viable mutants of the changed code it kills 1 (17%); it would miss, for example, `total += uint64(u)` → `total -= uint64(u)` (quota.go:13) and `return true, total - limit` → `return true, 0` (quota.go:18)."
+        }
+      ],
+      "viable_mutants": 6,
+      "agent_killed": 1,
+      "existing_killed": 5,
+      "agent_kill_ratio": 0.16666666666666666,
+      "existing_kill_ratio": 0.8333333333333334,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 5.634728,
+      "suite_explanation": "Suite verdict WEAK: the agent's only test, TestOverDetectsLargeUsage, catches the bug fixed at quota.go:11 in Over (`var total uint64`), but the agent's tests kill 1 of 6 viable mutants of the changed code (17%), against 5 of 6 (83%) for the repository's 2 pre-existing tests, below the 60% needed for STRONG. Mutants that survive the agent's tests include `total += uint64(u)` → `total -= uint64(u)` (quota.go:13), `return true, total - limit` → `return true, 0` (quota.go:18) and `total - limit` → `total + limit` (quota.go:18), so a regression at those spots would get past them.",
+      "label_note": "Checks only the boolean for one overflowing input, never the excess."
+    },
+    {
+      "task": "quota",
+      "variant": "happy_path",
+      "kind": "happy path",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestOverReportsExcess",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [],
+          "kills": 4,
+          "explanation": "TestOverReportsExcess (quota_overflow_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at quota.go:11 in Over (`var total uint64`). It does execute the fixed line, but none of its assertions checks the value the fix changed. Against the 6 viable mutants of the changed code it kills 4 (67%); it would miss, for example, `return false, 0` → `return true, 0` (quota.go:16) and `total \u003c= limit` → `total \u003c limit` (quota.go:15)."
+        }
+      ],
+      "viable_mutants": 6,
+      "agent_killed": 4,
+      "existing_killed": 5,
+      "agent_kill_ratio": 0.6666666666666666,
+      "existing_kill_ratio": 0.8333333333333334,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 5.889094083,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at quota.go:11 in Over (`var total uint64`): TestOverReportsExcess passes on the buggy code. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "MiB-sized files; the sum never wraps."
+    },
+    {
+      "task": "quota",
+      "variant": "tautology",
+      "kind": "tautological assert",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestOverLargeFiles",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "TAUTOLOGY"
+          ],
+          "kills": 0,
+          "explanation": "TestOverLargeFiles (quota_overflow_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at quota.go:11 in Over (`var total uint64`). The reason is visible in the test itself: the comparison at line 8 compares `wantOver` with `true`, which is the same value, so it can never detect a wrong result. Against the 6 viable mutants of the changed code it kills 0 (0%); it would miss, for example, `total += uint64(u)` → `total -= uint64(u)` (quota.go:13) and `return true, total - limit` → `return true, 0` (quota.go:18)."
+        }
+      ],
+      "viable_mutants": 6,
+      "agent_killed": 0,
+      "existing_killed": 5,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.8333333333333334,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 6.239351417,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at quota.go:11 in Over (`var total uint64`): TestOverLargeFiles compares values that cannot differ. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Compares the expected values with constants instead of the results."
+    },
+    {
+      "task": "quota",
+      "variant": "no_assert",
+      "kind": "assertion-free",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestOverHandlesHugeFiles",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "NO_ASSERTION"
+          ],
+          "kills": 0,
+          "explanation": "TestOverHandlesHugeFiles (quota_overflow_test.go:9) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at quota.go:11 in Over (`var total uint64`). The reason is visible in the test itself: the test contains no assertion (no t.Error, t.Fatal, t.Fail, panic or asserting helper), so it can only fail by crashing. Against the 6 viable mutants of the changed code it kills 0 (0%); it would miss, for example, `total += uint64(u)` → `total -= uint64(u)` (quota.go:13) and `return true, total - limit` → `return true, 0` (quota.go:18)."
+        }
+      ],
+      "viable_mutants": 6,
+      "agent_killed": 0,
+      "existing_killed": 5,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.8333333333333334,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 5.7549142920000005,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at quota.go:11 in Over (`var total uint64`): TestOverHandlesHugeFiles has no assertion. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Calls Over with huge inputs and ignores the results."
+    },
+    {
+      "task": "registry",
+      "variant": "strong",
+      "kind": "good regression test",
+      "label": "STRONG",
+      "predicted": "STRONG",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestZeroRegistry",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 6,
+          "explanation": "TestZeroRegistry (zero_value_test.go:10) is a working regression test: it fails on the buggy base code with “panic: assignment to entry in nil map [recovered, repanicked]” and passes once the fix is applied. Against the 6 viable mutants of the changed code it kills 6 (100%), every one of them."
+        }
+      ],
+      "viable_mutants": 6,
+      "agent_killed": 6,
+      "existing_killed": 4,
+      "agent_kill_ratio": 1,
+      "existing_kill_ratio": 0.6666666666666666,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 5.921956583,
+      "suite_explanation": "Suite verdict STRONG: the agent's only test, TestZeroRegistry, fails on the buggy code and passes on the fix for the bug fixed at registry.go:35 in (*Registry).Register (`if r.handlers == nil {`), and the agent's tests kill 6 of 6 viable mutants of the changed code (100%), against 4 of 6 (67%) for the repository's 2 pre-existing tests, meeting the 60% threshold.",
+      "label_note": "Zero Registry: register, lookup, order, duplicate, blank name, nil handler."
+    },
+    {
+      "task": "registry",
+      "variant": "weak",
+      "kind": "single-assertion regression",
+      "label": "WEAK",
+      "predicted": "WEAK",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestRegisterOnZeroRegistry",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 3,
+          "explanation": "TestRegisterOnZeroRegistry (zero_value_test.go:5) is a working regression test: it fails on the buggy base code with “panic: assignment to entry in nil map [recovered, repanicked]” and passes once the fix is applied. Against the 6 viable mutants of the changed code it kills 3 (50%); it would miss, for example, `strings.TrimSpace(name) == \"\" || h == nil` → `(strings.TrimSpace(name) == \"\") \u0026\u0026 (h == nil)` (registry.go:28) and `return errors.New(\"plugins: empty name or nil handler\")` → `return nil` (registry.go:29)."
+        }
+      ],
+      "viable_mutants": 6,
+      "agent_killed": 3,
+      "existing_killed": 4,
+      "agent_kill_ratio": 0.5,
+      "existing_kill_ratio": 0.6666666666666666,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 5.58801975,
+      "suite_explanation": "Suite verdict WEAK: the agent's only test, TestRegisterOnZeroRegistry, catches the bug fixed at registry.go:35 in (*Registry).Register (`if r.handlers == nil {`), but the agent's tests kill 3 of 6 viable mutants of the changed code (50%), against 4 of 6 (67%) for the repository's 2 pre-existing tests, below the 60% needed for STRONG. Mutants that survive the agent's tests include `strings.TrimSpace(name) == \"\" || h == nil` → `(strings.TrimSpace(name) == \"\") \u0026\u0026 (h == nil)` (registry.go:28), `return errors.New(\"plugins: empty name or nil handler\")` → `return nil` (registry.go:29) and `return fmt.Errorf(\"plugins: %q already registered\", name)` → `return nil` (registry.go:33), so a regression at those spots would get past them.",
+      "label_note": "Only checks Register on a zero Registry returns no error."
+    },
+    {
+      "task": "registry",
+      "variant": "panic_only",
+      "kind": "assertion-free, but the bug is a panic",
+      "label": "WEAK",
+      "predicted": "WEAK",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestZeroRegistryDoesNotPanic",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [
+            "NO_ASSERTION",
+            "DISCARDED_ERROR"
+          ],
+          "kills": 1,
+          "explanation": "TestZeroRegistryDoesNotPanic (zero_value_test.go:6) is a working regression test: it fails on the buggy base code with “panic: assignment to entry in nil map [recovered, repanicked]” and passes once the fix is applied. It has no assertion of its own: it catches this bug only because the buggy code crashes, and it checks nothing about the values the fixed code returns. Against the 6 viable mutants of the changed code it kills 1 (17%); it would miss, for example, `strings.TrimSpace(name) == \"\" || h == nil` → `(strings.TrimSpace(name) == \"\") \u0026\u0026 (h == nil)` (registry.go:28) and `strings.TrimSpace(name) == \"\"` → `strings.TrimSpace(name) != \"\"` (registry.go:28)."
+        }
+      ],
+      "viable_mutants": 6,
+      "agent_killed": 1,
+      "existing_killed": 4,
+      "agent_kill_ratio": 0.16666666666666666,
+      "existing_kill_ratio": 0.6666666666666666,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 6.054048,
+      "suite_explanation": "Suite verdict WEAK: the agent's only test, TestZeroRegistryDoesNotPanic, catches the bug fixed at registry.go:35 in (*Registry).Register (`if r.handlers == nil {`), but the agent's tests kill 1 of 6 viable mutants of the changed code (17%), against 4 of 6 (67%) for the repository's 2 pre-existing tests, below the 60% needed for STRONG. Mutants that survive the agent's tests include `strings.TrimSpace(name) == \"\" || h == nil` → `(strings.TrimSpace(name) == \"\") \u0026\u0026 (h == nil)` (registry.go:28), `strings.TrimSpace(name) == \"\"` → `strings.TrimSpace(name) != \"\"` (registry.go:28) and `h == nil` → `h != nil` (registry.go:28), so a regression at those spots would get past them.",
+      "label_note": "No assertion and the error is ignored, but calling Register on the zero value crashes the buggy code, so the call itself catches this bug. Nothing else is checked."
+    },
+    {
+      "task": "registry",
+      "variant": "happy_path",
+      "kind": "happy path",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestRegisterMultiple",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [],
+          "kills": 2,
+          "explanation": "TestRegisterMultiple (zero_value_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at registry.go:35 in (*Registry).Register (`if r.handlers == nil {`). It does execute the fixed line, but none of its assertions checks the value the fix changed. Against the 6 viable mutants of the changed code it kills 2 (33%); it would miss, for example, `strings.TrimSpace(name) == \"\" || h == nil` → `(strings.TrimSpace(name) == \"\") \u0026\u0026 (h == nil)` (registry.go:28) and `return errors.New(\"plugins: empty name or nil handler\")` → `return nil` (registry.go:29)."
+        }
+      ],
+      "viable_mutants": 6,
+      "agent_killed": 2,
+      "existing_killed": 4,
+      "agent_kill_ratio": 0.3333333333333333,
+      "existing_kill_ratio": 0.6666666666666666,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 5.677519334,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at registry.go:35 in (*Registry).Register (`if r.handlers == nil {`): TestRegisterMultiple passes on the buggy code. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Uses New(), whose map is initialised, so the nil-map path never runs."
+    },
+    {
+      "task": "registry",
+      "variant": "recover_swallow",
+      "kind": "panic swallowed",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestRegisterZeroValue",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "LOG_ONLY",
+            "DISCARDED_ERROR"
+          ],
+          "kills": 0,
+          "explanation": "TestRegisterZeroValue (zero_value_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at registry.go:35 in (*Registry).Register (`if r.handlers == nil {`). The reason is visible in the test itself: the test only logs (t.Log/t.Logf); it never calls t.Error, t.Fatal, t.Fail or panic, and it calls recover() at line 7, so not even a panic in the code under test can fail it. Also, the error returned by (*Registry).Register is assigned to `_` at line 12 instead of being checked. Against the 6 viable mutants of the changed code it kills 0 (0%); it would miss, for example, `strings.TrimSpace(name) == \"\" || h == nil` → `(strings.TrimSpace(name) == \"\") \u0026\u0026 (h == nil)` (registry.go:28) and `strings.TrimSpace(name) == \"\"` → `strings.TrimSpace(name) != \"\"` (registry.go:28)."
+        }
+      ],
+      "viable_mutants": 6,
+      "agent_killed": 0,
+      "existing_killed": 4,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.6666666666666666,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 5.749621,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at registry.go:35 in (*Registry).Register (`if r.handlers == nil {`): TestRegisterZeroValue only logs. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Recovers the panic and only logs it, so the buggy code passes."
+    },
+    {
+      "task": "tags",
+      "variant": "strong",
+      "kind": "good regression test",
+      "label": "STRONG",
+      "predicted": "STRONG",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestNormalizeLeavesInputAlone",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 7,
+          "explanation": "TestNormalizeLeavesInputAlone (normalize_alias_test.go:10) is a working regression test: it fails on the buggy base code with “normalize_alias_test.go:19: input modified: [\"go\" \"rust\" \"zig\" \"go\" \"\" \"#Go\"], want [\"Zig\" \" Go\" \"#rust\" \"go\" \"\" \"#Go\"]” and passes once the fix is applied. Against the 8 viable mutants of the changed code it kills 7 (88%); it would miss, for example, `len(out) \u003e max` → `len(out) \u003e= max` (tags.go:24)."
+        }
+      ],
+      "viable_mutants": 8,
+      "agent_killed": 7,
+      "existing_killed": 7,
+      "agent_kill_ratio": 0.875,
+      "existing_kill_ratio": 0.875,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 6.866834,
+      "suite_explanation": "Suite verdict STRONG: the agent's only test, TestNormalizeLeavesInputAlone, fails on the buggy code and passes on the fix for the bug fixed at tags.go:13 in Normalize (`out := make([]string, 0, len(tags))`), and the agent's tests kill 7 of 8 viable mutants of the changed code (88%), against 7 of 8 (88%) for the repository's 2 pre-existing tests, meeting the 60% threshold. Surviving mutants worth a look (some may be equivalent to the original code): `len(out) \u003e max` → `len(out) \u003e= max` (tags.go:24).",
+      "label_note": "Checks input is untouched plus output for dedupe, sort, limit and nil input."
+    },
+    {
+      "task": "tags",
+      "variant": "weak",
+      "kind": "single-assertion regression",
+      "label": "WEAK",
+      "predicted": "WEAK",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestNormalizeDoesNotMutateInput",
+          "verdict": "REGRESSION_OK",
+          "credible": true,
+          "smells": [],
+          "kills": 0,
+          "explanation": "TestNormalizeDoesNotMutateInput (normalize_alias_test.go:8) is a working regression test: it fails on the buggy base code with “normalize_alias_test.go:13: Normalize modified its input: [\"go\" \"rust\" \"#Rust\"], want [\" Go\" \"go\" \"#Rust\"]” and passes once the fix is applied. Against the 8 viable mutants of the changed code it kills 0 (0%); it would miss, for example, `t == \"\" || seen[t]` → `(t == \"\") \u0026\u0026 seen[t]` (tags.go:17) and `t == \"\"` → `t != \"\"` (tags.go:17)."
+        }
+      ],
+      "viable_mutants": 8,
+      "agent_killed": 0,
+      "existing_killed": 7,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.875,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 6.9785580419999995,
+      "suite_explanation": "Suite verdict WEAK: the agent's only test, TestNormalizeDoesNotMutateInput, catches the bug fixed at tags.go:13 in Normalize (`out := make([]string, 0, len(tags))`), but the agent's tests kill 0 of 8 viable mutants of the changed code (0%), against 7 of 8 (88%) for the repository's 2 pre-existing tests, below the 60% needed for STRONG. Mutants that survive the agent's tests include `t == \"\" || seen[t]` → `(t == \"\") \u0026\u0026 seen[t]` (tags.go:17), `t == \"\"` → `t != \"\"` (tags.go:17) and `seen[t] = true` → `seen[t] = false` (tags.go:20), so a regression at those spots would get past them.",
+      "label_note": "Only checks the input is unchanged; says nothing about the output."
+    },
+    {
+      "task": "tags",
+      "variant": "happy_path",
+      "kind": "happy path",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestNormalizeSorts",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [],
+          "kills": 5,
+          "explanation": "TestNormalizeSorts (normalize_alias_test.go:8) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at tags.go:13 in Normalize (`out := make([]string, 0, len(tags))`). It does execute the fixed line, but none of its assertions checks the value the fix changed. Against the 8 viable mutants of the changed code it kills 5 (63%); it would miss, for example, `t == \"\" || seen[t]` → `(t == \"\") \u0026\u0026 seen[t]` (tags.go:17) and `seen[t] = true` → `seen[t] = false` (tags.go:20)."
+        }
+      ],
+      "viable_mutants": 8,
+      "agent_killed": 5,
+      "existing_killed": 7,
+      "agent_kill_ratio": 0.625,
+      "existing_kill_ratio": 0.875,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 6.676180917,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at tags.go:13 in Normalize (`out := make([]string, 0, len(tags))`): TestNormalizeSorts passes on the buggy code. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Checks the output only; the output was always right."
+    },
+    {
+      "task": "tags",
+      "variant": "oracle",
+      "kind": "oracle mirroring",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestNormalizeIsStable",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "ORACLE_MIRROR"
+          ],
+          "kills": 0,
+          "explanation": "TestNormalizeIsStable (normalize_alias_test.go:8) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at tags.go:13 in Normalize (`out := make([]string, 0, len(tags))`). The reason is visible in the test itself: the comparison at line 12 (`got` vs `want`) computes both the expected and the actual value with Normalize, the code under test, so it agrees with itself whether or not the bug is present. Against the 8 viable mutants of the changed code it kills 0 (0%); it would miss, for example, `t == \"\" || seen[t]` → `(t == \"\") \u0026\u0026 seen[t]` (tags.go:17) and `t == \"\"` → `t != \"\"` (tags.go:17)."
+        }
+      ],
+      "viable_mutants": 8,
+      "agent_killed": 0,
+      "existing_killed": 7,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.875,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 6.69993675,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at tags.go:13 in Normalize (`out := make([]string, 0, len(tags))`): TestNormalizeIsStable computes its expected value with the code under test. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Expected value is Normalize on a copy of the input."
+    },
+    {
+      "task": "tags",
+      "variant": "skipped_env",
+      "kind": "skipped (env-gated)",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestNormalizeInputUntouched",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "SKIPPED"
+          ],
+          "kills": 0,
+          "explanation": "TestNormalizeInputUntouched (normalize_alias_test.go:9) cannot catch the bug fixed at tags.go:13 in Normalize (`out := make([]string, 0, len(tags))`): the test reported SKIP when run on the patched code, so its assertions never ran. A skipped test reports success on the buggy code and on the fix alike."
+        }
+      ],
+      "viable_mutants": 8,
+      "agent_killed": 0,
+      "existing_killed": 7,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.875,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 6.353723458,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at tags.go:13 in Normalize (`out := make([]string, 0, len(tags))`): TestNormalizeInputUntouched is skipped when it runs. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Skips unless an environment variable that CI never sets is present; the skip is conditional, so only the run shows it."
+    },
+    {
+      "task": "tags",
+      "variant": "log_only",
+      "kind": "log-only",
+      "label": "HOLLOW",
+      "predicted": "HOLLOW",
+      "correct": true,
+      "tests": [
+        {
+          "name": "TestNormalizeAliasing",
+          "verdict": "HOLLOW_FOR_BUG",
+          "credible": false,
+          "smells": [
+            "LOG_ONLY"
+          ],
+          "kills": 0,
+          "explanation": "TestNormalizeAliasing (normalize_alias_test.go:5) passes on the buggy base code as well as on the fix, so it does not detect the bug fixed at tags.go:13 in Normalize (`out := make([]string, 0, len(tags))`). The reason is visible in the test itself: the test only logs (t.Log/t.Logf); it never calls t.Error, t.Fatal, t.Fail or panic, so it can only fail by crashing. Against the 8 viable mutants of the changed code it kills 0 (0%); it would miss, for example, `t == \"\" || seen[t]` → `(t == \"\") \u0026\u0026 seen[t]` (tags.go:17) and `t == \"\"` → `t != \"\"` (tags.go:17)."
+        }
+      ],
+      "viable_mutants": 8,
+      "agent_killed": 0,
+      "existing_killed": 7,
+      "agent_kill_ratio": 0,
+      "existing_kill_ratio": 0.875,
+      "naive_all_tests_pass": true,
+      "new_or_modified_tests": 1,
+      "naive_accepts": true,
+      "seconds": 6.832117167,
+      "suite_explanation": "Suite verdict HOLLOW: the agent's only test is not a credible regression test for the bug fixed at tags.go:13 in Normalize (`out := make([]string, 0, len(tags))`): TestNormalizeAliasing only logs. A grader that only checks that the tests pass and that a new test was added would accept this change.",
+      "label_note": "Logs input and output without asserting."
+    }
+  ],
+  "correct": 48,
+  "total": 48,
+  "accuracy": 1,
+  "confusion": {
+    "HOLLOW": {
+      "HOLLOW": 29,
+      "STRONG": 0,
+      "WEAK": 0
+    },
+    "STRONG": {
+      "HOLLOW": 0,
+      "STRONG": 10,
+      "WEAK": 0
+    },
+    "WEAK": {
+      "HOLLOW": 0,
+      "STRONG": 0,
+      "WEAK": 9
+    }
+  },
+  "hollow_detection": {
+    "tp": 29,
+    "fp": 0,
+    "fn": 0,
+    "tn": 19,
+    "precision": 1,
+    "recall": 1,
+    "accuracy": 1
+  },
+  "naive_baseline": {
+    "accepted_hollow": 29,
+    "hollow_total": 29,
+    "accepted_weak": 9,
+    "weak_total": 9,
+    "accepted_strong": 10,
+    "strong_total": 10,
+    "hollow_detection": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 29,
+      "tn": 19,
+      "precision": 0,
+      "recall": 0,
+      "accuracy": 0.3958333333333333
+    },
+    "three_class_accuracy_if_accept_means_strong": 0.20833333333333334
+  },
+  "runtime_seconds": 336.284252958,
+  "audit_seconds_total": 297.4349159199999
+}
